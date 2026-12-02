@@ -59,9 +59,11 @@ Put a short rule in the project instruction file (`AGENTS.md`, `CLAUDE.md`, or b
 Write all documentation in ASD-STE100 Simplified Technical English, Issue 9: use the `ste` skill.
 Write in STE the new text and each sentence that you change.
 Before you complete the task, do the check
-`python3 ~/.claude/skills/ste/scripts/ste.py check <file> --since HEAD`.
+`python3 <skill>/scripts/ste.py check <file> --since HEAD`.
 Correct each error, and examine each question.
 ```
+
+Replace `<skill>` with the path of the folder of the `ste` skill.
 
 ## The standard
 

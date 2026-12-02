@@ -1,0 +1,22 @@
+[
+  {"query": "our repo's AGENTS.md says all docs must be in ASD-STE100. can you write the troubleshooting section for docs/ops/cache-eviction.md? the redis cache evicts keys too early when maxmemory-policy is allkeys-lru", "should_trigger": true},
+  {"query": "Check docs/install.md for Simplified Technical English compliance and fix what you find", "should_trigger": true},
+  {"query": "is 'ensure' allowed in STE? our tech writer keeps flagging it in the PRD", "should_trigger": true},
+  {"query": "rewrite this paragraph in simplified technical english please: 'Once the deployment has been completed, users should be able to access the dashboard via the new URL, e.g. https://dash.example.com.'", "should_trigger": true},
+  {"query": "The spec template in this project requires ASD-STE100 Issue 9. Add a requirement to specs/billing.md that invoices are kept for 7 years.", "should_trigger": true},
+  {"query": "write the commit message for my staged changes, the project rule in CLAUDE.md says commit messages are in STE", "should_trigger": true},
+  {"query": "how many words can a procedural sentence have in STE, and does inline code count as one word?", "should_trigger": true},
+  {"query": "our aerospace client wants the maintenance manual chapter 32-11 in ASD STE 100. Draft the removal procedure for the main landing gear wheel from my notes in notes/mlg-wheel.txt", "should_trigger": true},
+  {"query": "can you run an STE check on every md file I changed on this branch vs main?", "should_trigger": true},
+  {"query": "what's the approved STE alternative for 'require' and 'perform'?", "should_trigger": true},
+  {"query": "make this README friendlier and more concise for new contributors, it's way too dense", "should_trigger": false},
+  {"query": "rewrite the error messages in src/errors.ts in plain language so non-technical users understand them", "should_trigger": false},
+  {"query": "proofread docs/architecture.md for typos and grammar, US English", "should_trigger": false},
+  {"query": "translate the user guide in docs/guide.md into German", "should_trigger": false},
+  {"query": "write a commit message for the staged changes (conventional commits)", "should_trigger": false},
+  {"query": "convert this maintenance procedure into an S1000D procedural data module XML", "should_trigger": false},
+  {"query": "what does STE mean in our sales dashboard? the column 'STE' next to revenue", "should_trigger": false},
+  {"query": "lint the markdown files in docs/ with markdownlint and fix heading levels", "should_trigger": false},
+  {"query": "summarize the ASD-STE100 discussion board in discussions/ste-skill/board.md for my manager in two paragraphs", "should_trigger": false},
+  {"query": "check my essay for readability, aim for a Flesch-Kincaid grade of 8", "should_trigger": false}
+]
