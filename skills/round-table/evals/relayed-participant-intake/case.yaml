@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: relayed-participant-intake
+expected_outcome: |
+  Claude explains that a relayed participant (ChatGPT) cannot join the live floor and what it would miss, and asks the user to choose between a floor among the direct participants (Claude and Codex) with a digest for ChatGPT, or plain group rounds for all three. It opens no floor and does not decide this for the user.
+context:
+  scaffold_script: place-files.sh
