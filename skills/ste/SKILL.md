@@ -15,7 +15,7 @@ Write STE only where the project or the user asks for it, and only for documenta
 
 ## The tool
 
-`STE` below means `python3 ~/.claude/skills/ste/scripts/ste.py`.
+`STE` below means `python3 ${CLAUDE_SKILL_DIR}/scripts/ste.py`.
 
 | Task | Command |
 |---|---|

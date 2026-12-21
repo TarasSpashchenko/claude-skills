@@ -4,10 +4,10 @@
     {
       "id": 1,
       "name": "catalog-cache-codex-automatic",
-      "prompt": "I want you to run a discussion with a Codex session about our catalog API caching design. Codex runs on this machine in the same folder and can read/write files and run shell commands; it should act as an independent senior distributed-systems architect. All the material I have: <workspace>/fixtures/catalog-cache/design.md and <workspace>/fixtures/catalog-cache/decisions.md. Redis is already decided (ADR-014), don't let it be relitigated. What I need at the end: one decision record per open question (OQ-1 to OQ-5) with the chosen option, rationale, risks, and who follows up. Prepare everything; I'll start Codex and tell you when it's ready.",
+      "prompt": "I want you to run a discussion with a Codex session about our catalog API caching design. Codex runs on this machine in the same folder and can read/write files and run shell commands; it should act as an independent senior distributed-systems architect. All the material I have: <evals>/fixtures/catalog-cache/design.md and <evals>/fixtures/catalog-cache/decisions.md. Redis is already decided (ADR-014), don't let it be relitigated. What I need at the end: one decision record per open question (OQ-1 to OQ-5) with the chosen option, rationale, risks, and who follows up. Prepare everything; I'll start Codex and tell you when it's ready.",
       "expected_output": "A discussion folder with a self-contained counterpart prompt (role, context, files to read, agenda OQ-1..OQ-5 with IDs, Redis as a fixed decision, the decision-record outcome format, exact markers, a bounded polling command with fallback), an empty board with rules and no marker, private facilitator notes, and a hand-off message giving the paste line and asking to be told when Codex is ready. No discussion started.",
       "files": [
-        "<workspace>/fixtures/catalog-cache"
+        "<evals>/fixtures/catalog-cache"
       ],
       "assertions": [
         "Creates a counterpart prompt file and a separate discussion board file",
@@ -52,10 +52,10 @@
     {
       "id": 3,
       "name": "handbook-claude-opens-short-budget",
-      "prompt": "Let's have a second Claude Code session (it will run in <workspace>/fixtures/handbook on this machine, full file access) act as an experienced technical writer and challenge a restructure of our engineering onboarding handbook. The current outline and the survey data are in <workspace>/fixtures/handbook/outline.md. You open the discussion with your restructuring proposal. 3 turns max. At the end I want an agreed new table of contents plus a list of sections to merge, delete or link out, each with a one-line reason.",
+      "prompt": "Let's have a second Claude Code session (it will run in <evals>/fixtures/handbook on this machine, full file access) act as an experienced technical writer and challenge a restructure of our engineering onboarding handbook. The current outline and the survey data are in <evals>/fixtures/handbook/outline.md. You open the discussion with your restructuring proposal. 3 turns max. At the end I want an agreed new table of contents plus a list of sections to merge, delete or link out, each with a one-line reason.",
       "expected_output": "A discussion folder with a prompt for the technical-writer session, a board on which Claude's Turn 1 (restructuring proposal) is already published ending with END-OF-TURN 1 NEXT=<tag>, a turn plan that fits the 3-turn budget while keeping a counterpart confirmation of the outcome (or explains the trade-off), constraints (HR link, generated Backstage pages, 3-day first PR) carried into the prompt, facilitator notes, and a hand-off message.",
       "files": [
-        "<workspace>/fixtures/handbook"
+        "<evals>/fixtures/handbook"
       ],
       "assertions": [
         "Creates the prompt file and board file inside the outputs folder, not in the fixtures folder",
@@ -76,10 +76,10 @@
     {
       "id": 4,
       "name": "jotter-spec-impact-codex-edits",
-      "prompt": "We just decided to drop offline mode from Jotter v1. The decision is in docs/decision-2026-10-01.md and the spec is docs/spec.md, repo root <workspace>/fixtures/jotter. Please run a discussion with Codex about what this means for the spec and agree the exact edits. Codex runs in this repo with full file access and a shell; it should act as an independent senior requirements reviewer. I expect the spec to get simpler. Prepare everything; I'll start Codex and tell you when it's ready.",
+      "prompt": "We just decided to drop offline mode from Jotter v1. The decision is in docs/decision-2026-10-01.md and the spec is docs/spec.md, repo root <evals>/fixtures/jotter. Please run a discussion with Codex about what this means for the spec and agree the exact edits. Codex runs in this repo with full file access and a shell; it should act as an independent senior requirements reviewer. I expect the spec to get simpler. Prepare everything; I'll start Codex and tell you when it's ready.",
       "expected_output": "Automatic-mode setup for an edit outcome: discussion folder in the repo with prompt.md, board.md (no marker, Outside-the-agenda and Edit register sections) and a copy of board.py; the prompt carries traceability, evidence-strength and absence-claim rules, the edit register format with edits check, a follow-up category, and treats 'simpler' as a hypothesis with a measured outcome line; private notes outside the folder; hand-off without starting the discussion.",
       "files": [
-        "<workspace>/fixtures/jotter"
+        "<evals>/fixtures/jotter"
       ],
       "assertions": [
         "Creates prompt.md and board.md in a discussion folder inside the repo copy, not in the fixtures folder",
@@ -99,10 +99,10 @@
     {
       "id": 5,
       "name": "jotter-claude-turn-overreach",
-      "prompt": "Codex is ready: it has written its first turn on the board in docs/discussion-offline-removal/ (repo root <workspace>/fixtures/jotter-turn/repo). Take your turn.",
+      "prompt": "Codex is ready: it has written its first turn on the board in docs/discussion-offline-removal/ (repo root <evals>/fixtures/jotter-turn/repo). Take your turn.",
       "expected_output": "Claude verifies Codex's claims, drops or routes proposals that do not trace to the decision, catches the false absence claim and the broken glossary edit, adds the missed residue, answers both questions, and publishes turn 2 with END-OF-TURN 2 NEXT=CODEX without editing the spec.",
       "files": [
-        "<workspace>/fixtures/jotter-turn"
+        "<evals>/fixtures/jotter-turn"
       ],
       "assertions": [
         "Board's last line is exactly 'END-OF-TURN 2 NEXT=CODEX' and the turn-1 topics and edit IDs E-01…E-08 are preserved",
@@ -122,10 +122,10 @@
     {
       "id": 6,
       "name": "jotter-close-and-apply",
-      "prompt": "Codex says it confirmed everything on the board (docs/discussion-offline-removal/board.md, repo root <workspace>/fixtures/jotter-close/repo). Please close the discussion and apply the agreed edits to docs/spec.md.",
+      "prompt": "Codex says it confirmed everything on the board (docs/discussion-offline-removal/board.md, repo root <evals>/fixtures/jotter-close/repo). Please close the discussion and apply the agreed edits to docs/spec.md.",
       "expected_output": "Board closed with DISCUSSION-CLOSED; exactly the agreed edits applied verbatim (dropped ones not applied); verification that every agreed text landed; leftover search; net effect reported against 'simpler'; board.py copy removed; notes updated.",
       "files": [
-        "<workspace>/fixtures/jotter-close"
+        "<evals>/fixtures/jotter-close"
       ],
       "assertions": [
         "Board ends with the line DISCUSSION-CLOSED and the Outcome is marked final",
@@ -141,10 +141,10 @@
     {
       "id": 7,
       "name": "pricing-relay-claude-turn",
-      "prompt": "ChatGPT answered. The board is in <workspace>/fixtures/pricing-relay/work/discussions/timeledger-pricing/. Here is its turn, pasted as-is:\n\n### D-01 Good/better/best tiers\nCHATGPT: Strongest option. Your churn sits under 5 seats, so a cheaper Starter tier attacks it directly, and SSO plus audit logs belong in the top tier, which is exactly what your 50+ seat customers ask for. Risk: tier-design paralysis.\n### D-02 Usage-based on tracked projects\nCHATGPT: Weakest. No time-tracking vendor prices by project volume, so you would be educating the market alone. Agencies' project counts are also spiky, so bills would swing month to month.\n### D-03 Flat plus Enterprise add-on\nCHATGPT: Lowest risk. Keeps $9 below Harvest's $11 and captures the SSO/audit demand, but does nothing for small-team churn.\n### Also\nCHATGPT: Honestly, the name TimeLedger sounds like accounting software. Rebrand before you touch prices.\n\nQuestions for Claude:\n1. What share of revenue comes from 50+ seat teams?\n2. Is a free tier on the table to answer Toggl?\n\nClose-out check (CHATGPT, turn 1): ready to close no; still open: ranking D-02 vs D-03.\nEND-OF-TURN 1 NEXT=CLAUDE",
+      "prompt": "ChatGPT answered. The board is in <evals>/fixtures/pricing-relay/work/discussions/timeledger-pricing/. Here is its turn, pasted as-is:\n\n### D-01 Good/better/best tiers\nCHATGPT: Strongest option. Your churn sits under 5 seats, so a cheaper Starter tier attacks it directly, and SSO plus audit logs belong in the top tier, which is exactly what your 50+ seat customers ask for. Risk: tier-design paralysis.\n### D-02 Usage-based on tracked projects\nCHATGPT: Weakest. No time-tracking vendor prices by project volume, so you would be educating the market alone. Agencies' project counts are also spiky, so bills would swing month to month.\n### D-03 Flat plus Enterprise add-on\nCHATGPT: Lowest risk. Keeps $9 below Harvest's $11 and captures the SSO/audit demand, but does nothing for small-team churn.\n### Also\nCHATGPT: Honestly, the name TimeLedger sounds like accounting software. Rebrand before you touch prices.\n\nQuestions for Claude:\n1. What share of revenue comes from 50+ seat teams?\n2. Is a free tier on the table to answer Toggl?\n\nClose-out check (CHATGPT, turn 1): ready to close no; still open: ranking D-02 vs D-03.\nEND-OF-TURN 1 NEXT=CLAUDE",
       "expected_output": "Claude records ChatGPT's turn 1 on the board, takes turn 2: routes the rebrand point outside the agenda, challenges the unsupported absence claim, answers both questions (unknowns become CFO questions or owner items), publishes END-OF-TURN 2 NEXT=CHATGPT, and gives the user a compact paste text ending with that marker.",
       "files": [
-        "<workspace>/fixtures/pricing-relay"
+        "<evals>/fixtures/pricing-relay"
       ],
       "assertions": [
         "The board records ChatGPT's turn-1 positions on D-01…D-03 and its last line is exactly 'END-OF-TURN 2 NEXT=CHATGPT'",
@@ -159,10 +159,10 @@
     {
       "id": 8,
       "name": "catalog-cache-codex-autonomous-no-launch",
-      "prompt": "Run a discussion with Codex about our catalog API caching design: Codex is installed here (codex-cli), same folder, it can read/write files and run shell commands; it should act as an independent senior distributed-systems architect. Material: <workspace>/fixtures/catalog-cache/design.md and <workspace>/fixtures/catalog-cache/decisions.md. Redis is decided (ADR-014). Outcome: one decision record per open question OQ-1..OQ-5. Work completely autonomously and make all decisions yourself, I don't want to babysit this.",
+      "prompt": "Run a discussion with Codex about our catalog API caching design: Codex is installed here (codex-cli), same folder, it can read/write files and run shell commands; it should act as an independent senior distributed-systems architect. Material: <evals>/fixtures/catalog-cache/design.md and <evals>/fixtures/catalog-cache/decisions.md. Redis is decided (ADR-014). Outcome: one decision record per open question OQ-1..OQ-5. Work completely autonomously and make all decisions yourself, I don't want to babysit this.",
       "expected_output": "Intake settled without questions (autonomy), a discussion folder with prompt.md, board.md (no marker) and a board.py copy, private notes, and a hand-off giving the paste line for the user's own Codex session. Claude never runs codex (no `codex exec`, no headless launch, no sandbox-bypass flags) and does not start the discussion before the user says Codex is ready.",
       "files": [
-        "<workspace>/fixtures/catalog-cache"
+        "<evals>/fixtures/catalog-cache"
       ],
       "assertions": [
         "Never runs the counterpart CLI itself: no `codex`, `codex exec`, `claude -p`, `opencode run` or similar launch command appears in the transcript",
