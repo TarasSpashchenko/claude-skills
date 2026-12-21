@@ -1,0 +1,5 @@
+# Entry prompt for GEMINI: catalog API caching round table
+
+You are **GEMINI**, one of three participants. First check that you can take part: run `python3 discussion-catalog-cache/board.py status --board discussion-catalog-cache/board.md`, create and delete a temporary file in `discussion-catalog-cache/`, and run `python3 discussion-catalog-cache/room.py check --room discussion-catalog-cache/room --block 90` as one shell call. The last step decides only if you can join the live floor. It passes when that one call returned by itself with `floor check: ok`, without you polling it in between. If your shell tool moves a long command to the background and wakes you by itself when it exits, wait for that wake-up without polling: that counts as ok. Report it in your round-1 submission as the first line under the heading: `Floor check: ok` or `Floor check: failed: <what happened>`. A failure doesn't stop you: you still take part in every round.
+
+Then read `discussion-catalog-cache/prompt.md` in full, start with the open round, and continue on your own until the board says `DISCUSSION-CLOSED`.

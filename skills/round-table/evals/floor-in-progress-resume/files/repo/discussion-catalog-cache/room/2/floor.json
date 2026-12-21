@@ -1,0 +1,15 @@
+{
+  "floor": 2,
+  "roster": [
+    "CLAUDE",
+    "CODEX",
+    "GEMINI"
+  ],
+  "items": [
+    "OQ-1",
+    "OQ-2",
+    "OQ-3"
+  ],
+  "deadline": "2099-01-01T11:15:00+00:00",
+  "max_words": 150
+}
