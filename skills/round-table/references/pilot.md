@@ -61,12 +61,23 @@ Add this to the outcome, after the decision record. Take the floor numbers from 
 
 Then tell the user the verdict in one line of the closing summary.
 
-For the model turns, ask every participant in the board of each floor round to report, under its last agenda item, its `listen` calls and how each ended, and the model turns it spent on the floor.
+The model turns come from the line of floor numbers that every participant adds to its submission in a round that ran a floor (`floor-prompts.md` §2): its `listen` calls and how each ended, the model turns it spent on the floor, and the floor's tokens if its harness reports them.
+
+## Open points and their triggers
+
+Decided in the second review (2026-12-21): nothing changes now. Each point is taken up again when its trigger is met in a session.
+
+- **One question thread per item.** An asker reaches only one peer per item. Change when a question that could not be asked costs a round or leaves an item unsettled, or when more than 2 questions are dropped in one session.
+- **`done` is final.** Change when a `done` is posted by mistake on 2 floors, now that the script refuses an option given twice.
+- **`listen` blocks 240 s for every harness.** When timeout renewals cost a participant 4 or more model turns in one session, on a harness that holds a longer call, name `--timeout 900` for that harness in the entry prompt note (`floor-prompts.md` §3).
+- **Length of §8 and §9.** Change when a missed or wrong step is traced to their length.
+- **The owner's watch command names one floor.** Change when sessions regularly run 3 or more floors, or the owner misses a floor because of it.
 
 ## Sessions so far
 
 | Session | Rounds | Time | Words (submissions + floor) | Floor | Criteria | Verdict |
 |---|---|---|---|---|---|---|
 | 2026-12-21, review of this skill (CLAUDE, GPT in Codex CLI, GEMINI in Antigravity CLI), 6 items. Record: `discussions/round-table-pilot/` | 2 discussion + 2 confirmation, against 3 + 1 | 22 min, against 25 | 6,261 + 1,458, 0.65 times the baseline | 1 floor, 3.5 min of 15; 9 questions, 9 answered with substance; median reply 36 s; model turns 7 / 5 / 4 | 1 met · 2 met · 3 met narrowly (time, not rounds) · 4 met | the floor helped |
+| 2026-12-21, second review of this skill (same three participants), 6 items. Record: `discussions/round-table-recheck/` | 2 discussion + 2 confirmation, against 3 + 1 | 25 min, against 25 | 4,395 + 1,151, 0.46 times the baseline | 1 floor, 2.8 min of 15; 8 questions, 8 answered with substance; median reply 66 s; model turns 5 / 5 / 4 | 1 met · 2 met · 3 not met by its letter (same rounds, same time) · 4 met | the floor helped the result and the cost, not the time |
 
-One session on a topic that differs from the baseline's is not yet the evidence the criteria ask for.
+In both sessions a text that the coordinator merged at the synthesis was amended in the confirmation round, which cost a second confirmation round of about a minute. Both sessions reviewed this skill itself, with the participants that designed it; a session on another topic is still missing from the evidence the criteria ask for.

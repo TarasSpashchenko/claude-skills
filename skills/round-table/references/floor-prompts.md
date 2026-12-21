@@ -7,7 +7,7 @@ Build the prompts as discussion-session group mode describes (`group-mode.md` §
 Insert this in `prompt.md` §8, after the **Rounds** paragraph. It is the whole floor protocol: a participant must be able to act on it without asking anyone.
 
 ```markdown
-**The floor.** Every discussion round after round 1 opens with a floor: a short, public phase in which participants question each other directly, before anyone writes a stance. The board's `Floor:` line says when one is open: `Floor: <R> open, deadline <time>`. In round 1, hold your questions for floor 2. In a later discussion round whose board has no `Floor:` line, write your submission directly and put a question for another participant in it, with the addressee's tag. A confirmation round has no floor and no questions.
+**The floor.** Every discussion round after round 1 opens with a floor: a short, public phase in which participants question each other directly, before anyone writes a stance. The board's `Floor:` line says when one is open: `Floor: <R> open, deadline <time>`. The line names this round's floor. It can still say `open` for a short time after the close: if a post reports that the floor is closed, read the rest of the record and write your submission. In round 1, hold your questions for floor 2. In a later discussion round whose board has no `Floor:` line, write your submission directly and put a question for another participant in it, with the addressee's tag. A confirmation round has no floor and no questions.
 
 Below, `ROOM <command>` stands for `python3 <abs dir>/room.py <command> --room <abs dir>/room --floor <R>`, and `ME` for `--tag <YOUR TAG>`.
 
@@ -31,7 +31,7 @@ How to work a floor:
 3. Each time it returns, reply first to every question it says you owe: others are waiting on you. A short, sourced answer now is worth more than a complete one after the floor has closed. Then follow up on your own threads, or post `done` when your questions are settled. Then listen again with the cursor it printed.
 4. Keep listening after `done`, until the floor closes: you may still be asked. The output also shows the other threads. Read them, and don't reply to them.
 
-**After an interruption,** run `ROOM tail` and then `ROOM status ME`. If closed at #C and your last read number n (0 if none) is below C−1, read `ROOM tail --from <n + 1>` first. Once closed and caught up, submit if you have not yet. If it is open: read any message that came after the tail, reply to what you owe, ask or follow up on your own threads, or post `done` when they are settled and you are not done yet. Then run `ROOM listen ME --cursor <n>` with the last message number you read (0 if none).
+**After an interruption,** run `ROOM tail` and then `ROOM status ME`. If closed at #C and your last read number n (0 if none) is below C−1, read `ROOM tail --from <n + 1>` first. Once closed and caught up, submit if you have not yet. If it is open: read any message that came after the tail with `ROOM tail --from <n + 1>`, and advance your cursor only through messages you have read; reply to what you owe, ask or follow up on your own threads, or post `done` when they are settled and you are not done yet. Then run `ROOM listen ME --cursor <n>` with the last message number you read (0 if none).
 
 **When the floor closes** (`listen` says so), post nothing more. Write your round submission now: your stance on every open item, in the light of the floor's whole record (your `listen` calls have printed it; run `ROOM tail` only if your context was compacted or you missed messages). A point the floor left open goes into your submission. Nothing said on the floor is acceptance: only your submission states your stance.
 
@@ -57,7 +57,7 @@ Use the group-mode format (§9) without its `### Questions` section, and add the
     <How the board misstates your position, if it does; Claude applies these as written.>
     Close-out check (<TAG>, round <R>): ready to close yes/no; still open: …
 
-Cover every item the round asks for; skip none silently. When a floor is coming (round 1) or ran in this round, a question for a floor participant goes on the floor, not here. In a confirmation round, write one line per outcome row: `confirm` or `dissent: <reason>`.
+Cover every item the round asks for; skip none silently. When a floor is coming (round 1) or ran in this round, a question for a floor participant goes on the floor, not here. In a round that ran a floor, add one line of floor numbers: your `listen` calls and how each ended, the model turns you spent on the floor, and the floor's tokens if your harness reports them. In a confirmation round, write one line per outcome row: `confirm` or `dissent: <reason>`. On a row marked `[merged text]`, write `confirm; accept text` or `confirm; dissent on text: <your wording>`.
 ```
 
 ## 3. Entry prompt: the floor check
@@ -89,4 +89,4 @@ In the group variant of the board template:
 
 ## 5. Hand-off message
 
-Besides one start line per counterpart, give the user the two owner commands from SKILL.md ("The owner in the room") with the real paths, and say in one line each: every round after the first opens with a floor of at most `<window>` minutes; the user can watch it and speak in it; an owner decision posted there settles its item.
+Besides one start line per counterpart, give the user the two owner commands from SKILL.md ("The owner in the room") with the real paths, and say in one line each: every discussion round after the first, not the confirmation round, opens with a floor of at most `<window>` minutes; the user can watch it and speak in it; an owner decision posted there settles its item.

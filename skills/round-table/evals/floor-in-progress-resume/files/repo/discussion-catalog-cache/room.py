@@ -45,7 +45,8 @@ NEEDS_BODY = (QUESTION, ANSWER, COMMENT, DECISION)
 REPLIES = (ANSWER, PASS)
 OWNER_NOTICES = (COMMENT, DECISION)
 NOTICES = (DONE, CLOSE)  # addressed to nobody: they wake only the coordinator
-TAG = re.compile(r"^[A-Z][A-Z0-9_-]*$")
+TAG = re.compile(r"[A-Z][A-Z0-9_-]*")  # tags and item ids become header values: match them whole
+ITEM = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 CONFIG = "floor.json"
 MAX_WORDS = 150
 MAX_PARTICIPANTS = 5
@@ -208,7 +209,9 @@ def addressed(transcript, draft):
     a `--to` or `--item` that disagrees with the parent is refused.
     """
     if draft.kind in NOTICES:
-        return replace(draft, to=ALL, item=NO_ITEM, reply_to=0), ""
+        if draft.to or draft.item or draft.reply_to or draft.body:
+            return draft, f"a {draft.kind} takes no text, --to, --item or --reply-to"
+        return replace(draft, to=ALL, item=NO_ITEM), ""
     if not draft.reply_to:
         return replace(draft, to=draft.to or ALL, item=draft.item or NO_ITEM), ""
     parent = transcript.get(draft.reply_to)
@@ -219,6 +222,21 @@ def addressed(transcript, draft):
             return draft, (f"a reply to #{parent.seq} goes to {parent.sender} on {parent.item}; "
                            f"check the number, or leave {option} out")
     return replace(draft, to=parent.sender, item=parent.item), ""
+
+
+def comment_item_problem(floor, draft):
+    """Checked on the item as it was given: an item that no rule compares must not reach a header."""
+    if draft.kind == COMMENT and draft.item and draft.item not in floor.threads:
+        return f"a comment's --item is one of: {' '.join(floor.threads)}; or leave it out"
+    return ""
+
+
+def header_problem(message):
+    """A header is one line. A value that breaks it would make the whole floor unreadable."""
+    for value in (message.sender, message.to, message.item):
+        if value != value.strip() or len(value.splitlines()) > 1:
+            return "a tag or an item holds a line break or outer white space"
+    return ""
 
 
 def question_problem(floor, transcript, message):
@@ -300,7 +318,7 @@ def rule_problem(floor, transcript, message):
         return f"{words} words; a floor message has at most {floor.max_words}"
     if message.kind in NEEDS_BODY and not words:
         return f"a {message.kind} needs a text (--text or --from)"
-    return KIND_RULES[message.kind](floor, transcript, message)
+    return header_problem(message) or KIND_RULES[message.kind](floor, transcript, message)
 
 
 # --- commands --------------------------------------------------------------------------
@@ -327,7 +345,7 @@ def check(room, block_seconds):
 
 
 def roster_problem(roster):
-    if any(not TAG.match(tag) for tag in roster) or len(set(roster)) != len(roster):
+    if any(not TAG.fullmatch(tag) for tag in roster) or len(set(roster)) != len(roster):
         return "tags are unique and uppercase, for example CLAUDE GPT GEMINI"
     if {ALL, OWNER} & set(roster):
         return f"{ALL} and {OWNER} are reserved and cannot be participants"
@@ -340,6 +358,8 @@ def open_floor(room, number, roster, items, minutes):
     problem = roster_problem(roster)
     if problem:
         fail(problem, EXIT_REFUSED)
+    if any(not ITEM.fullmatch(item) for item in items):
+        fail("an item id has letters, digits, dots, hyphens or underscores, for example D-01", EXIT_REFUSED)
     folder = room / str(number)
     folder.mkdir(parents=True, exist_ok=True)
     deadline = (now() + timedelta(minutes=minutes)).isoformat(timespec="seconds")
@@ -352,6 +372,9 @@ def open_floor(room, number, roster, items, minutes):
 
 def post(floor, draft):
     """Append one message. Exit 0 when it is in the record, now or from an earlier attempt."""
+    problem = comment_item_problem(floor, draft)
+    if problem:
+        fail(problem, EXIT_REFUSED)
     messages = []
     while True:
         transcript = Transcript(floor.read_new(messages))
@@ -377,11 +400,15 @@ def owed_by(transcript, tag):
     return [q for q in transcript.unanswered() if q.to == tag]
 
 
+def must_close_now(floor, tag):
+    return tag == COORDINATOR and floor.deadline_passed()
+
+
 def wake_reason(floor, transcript, tag, cursor):
     if transcript.close:
         return "the floor is closed"
     closes = tag == COORDINATOR
-    if closes and floor.deadline_passed():  # before the messages: at the deadline the close comes first
+    if must_close_now(floor, tag):  # before the messages: at the deadline the close comes first
         return "the floor deadline has passed: close the floor"
     for_me = [m for m in transcript.messages[cursor:] if m.needs_attention_of(tag)]
     if for_me:
@@ -397,6 +424,15 @@ def holds_the_floor_open(floor, transcript, tag):
     return tag in floor.roster and tag not in transcript.done and not waits_for_a_reply
 
 
+def print_hints(floor, transcript, tag):
+    owed = owed_by(transcript, tag)
+    if owed:
+        print(f"{tag} owes an answer or a pass to: " + ", ".join(f"#{q.seq} ({q.sender})" for q in owed))
+    if holds_the_floor_open(floor, transcript, tag):
+        print(f"{tag} waits for no reply to a question of its own: follow up or ask now, "
+              "or post --kind done before you listen again.")
+
+
 def print_news(floor, transcript, tag, cursor, reason):
     print(f"wake: {reason}\n")
     for message in transcript.messages[cursor:]:
@@ -405,12 +441,8 @@ def print_news(floor, transcript, tag, cursor, reason):
         print(f"floor {floor.number} closed at #{transcript.close.seq}; its record is #1 to "
               f"#{transcript.close.seq - 1}. Post nothing more: write your round submission.")
         return
-    owed = owed_by(transcript, tag)
-    if owed:
-        print(f"{tag} owes an answer or a pass to: " + ", ".join(f"#{q.seq} ({q.sender})" for q in owed))
-    if holds_the_floor_open(floor, transcript, tag):
-        print(f"{tag} has no pending questions: follow up or ask now, "
-              "or post --kind done before you listen again.")
+    if not must_close_now(floor, tag):  # a hint to reply or to ask would contradict "close the floor"
+        print_hints(floor, transcript, tag)
     print(f"cursor: {len(transcript.messages)}  (pass it to the next listen call)")
 
 
@@ -508,6 +540,26 @@ def read_body(args):
     return (sys.stdin.read() if str(args.source) == "-" else args.source.read_text()).strip()
 
 
+def at_least(minimum):
+    def number(text):
+        value = int(text)
+        if value < minimum:
+            raise argparse.ArgumentTypeError(f"must be {minimum} or more")
+        return value
+    return number
+
+
+class Once(argparse.Action):
+    """Refuse an option that is given twice: the last value would win without a word."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        given = vars(namespace).setdefault("given", set())
+        if self.dest in given:
+            parser.error(f"{option_string} is given twice")
+        given.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -526,24 +578,26 @@ def build_parser():
     op.add_argument("--items", nargs="+", required=True, help="agenda item ids that can be discussed")
     op.add_argument("--minutes", type=float, default=15, help="floor window from now")
     po = command("post", "add one message")
-    po.add_argument("--tag", required=True, help="your tag")
-    po.add_argument("--kind", choices=KINDS, required=True)
-    po.add_argument("--to", default="", help="addressee of an opening question, or of an owner message")
-    po.add_argument("--item", default="", help=f"agenda item of an opening question, or '{OUTSIDE}'")
-    po.add_argument("--reply-to", type=int, default=0, help="number of the message this replies to")
+    po.add_argument("--tag", action=Once, required=True, help="your tag")
+    po.add_argument("--kind", action=Once, choices=KINDS, required=True)
+    po.add_argument("--to", action=Once, default="", help="addressee of an opening question, or of an owner message")
+    po.add_argument("--item", action=Once, default="", help=f"agenda item of an opening question, or '{OUTSIDE}'")
+    po.add_argument("--reply-to", action=Once, type=at_least(1), default=0,
+                    help="number of the message this replies to")
     body = po.add_mutually_exclusive_group()
-    body.add_argument("--text", help="the message text")
-    body.add_argument("--from", dest="source", type=Path, help="file holding the text, or - for standard input")
+    body.add_argument("--text", action=Once, help="the message text")
+    body.add_argument("--from", action=Once, dest="source", type=Path,
+                      help="file holding the text, or - for standard input")
     li = command("listen", "block until something needs your attention")
     li.add_argument("--tag", required=True, help="your tag")
-    li.add_argument("--cursor", type=int, default=0, help="number of the last message you have read")
+    li.add_argument("--cursor", type=at_least(0), default=0, help="number of the last message you have read")
     li.add_argument("--timeout", type=float, default=240, help="seconds this call may block (exit 124)")
     li.add_argument("--poll", type=float, default=1.0, help="seconds between checks of the folder")
     li.add_argument("--batch", type=float, default=2.0, help="seconds to gather messages that arrive together")
     st = command("status", "threads, open questions and numbers")
     st.add_argument("--tag", default="", help="also show what this participant owes and has asked")
     ta = command("tail", "print the messages in order")
-    ta.add_argument("--from", dest="first", type=int, default=1, help="first message number to print")
+    ta.add_argument("--from", dest="first", type=at_least(1), default=1, help="first message number to print")
     ta.add_argument("--follow", action="store_true",
                     help="wait for the floor to open, then print new messages until it closes")
     return parser
